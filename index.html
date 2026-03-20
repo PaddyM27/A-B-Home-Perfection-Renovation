@@ -568,6 +568,7 @@
     .footer-bottom p { font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(247,244,240,0.35); }
     .footer-badge { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: var(--color-oak-light); border: 1px solid rgba(160,120,80,0.35); padding: 5px 12px; border-radius: 20px; }
     @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; gap: 36px; } .footer-grid, .footer-bottom { padding-left: 24px; padding-right: 24px; } }
+
   </style>
 </head>
 <body>
@@ -595,7 +596,8 @@
     <li><a href="services.html">Services</a></li>
     <li><a href="about.html">About</a></li>
   </ul>
-  <a href="#lead-form" class="nav-cta">Book a Consultation</a>
+  <!-- SWAP: Replace +353XXXXXXXXX with your Twilio phone number -->
+  <a href="tel:+353XXXXXXXXX" class="nav-cta">Book a Consultation</a>
   <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
     <span></span><span></span><span></span>
   </button>
@@ -1282,11 +1284,38 @@
       return;
     }
 
+    // Personalise success message
+    var typeMap = { attic: 'attic conversion', kitchen: 'kitchen renovation', extension: 'home extension' };
+    var typeInput = document.querySelector('input[name="projectType"]:checked');
+    var projectLabel = typeInput ? (typeMap[typeInput.value] || 'renovation project') : 'renovation project';
+    var safeName = firstName.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    var successEl = document.getElementById('formSuccess');
+    successEl.innerHTML =
+      '<svg class="success-tick" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/><path d="M18 28 L24 34 L38 20"/></svg>' +
+      '<h3 style="font-family:\'Cormorant Garamond\',serif;font-size:30px;font-weight:500;color:var(--color-charcoal);letter-spacing:-0.02em;">Hi ' + safeName + ' \uD83D\uDC4B</h3>' +
+      '<p style="font-family:\'DM Sans\',sans-serif;font-size:15px;color:var(--color-text-muted);margin-top:12px;line-height:1.65;">Thanks for reaching out to A&amp;B. We\'ve got your request for your <strong style="color:var(--color-charcoal);">' + projectLabel + '</strong> — the team will be in touch as soon as possible with your estimate.</p>' +
+      '<p style="font-family:\'DM Sans\',sans-serif;font-size:14px;color:var(--color-text-muted);margin-top:10px;line-height:1.65;">In the meantime, here\'s some of our recent work.</p>' +
+      '<a href="portfolio.html" class="btn-primary" style="margin-top:24px;">View Our Portfolio</a>';
+
+    // Send to Google Sheets via Apps Script GET (Image beacon — bypasses CORS preflight)
+    var SHEET_URL = 'https://script.google.com/macros/s/AKfycbzBGoEt5ZFnqivNBIKsxEKUgLP0F0ZSFh7pRqhSWUNwFecpm0n7lph5GKiT8n_7jrRY/exec';
+    var params = '?firstName=' + encodeURIComponent(firstName) +
+      '&projectType=' + encodeURIComponent(typeInput ? typeInput.value : '') +
+      '&floorArea=' + encodeURIComponent(document.getElementById('floorArea').value || '') +
+      '&planning=' + encodeURIComponent(document.getElementById('planning').value || '') +
+      '&timeline=' + encodeURIComponent(document.getElementById('timeline').value || '') +
+      '&style=' + encodeURIComponent(Array.from(document.querySelectorAll('input[name="style"]:checked')).map(function(el){return el.value;}).join(', ')) +
+      '&design3d=' + encodeURIComponent((document.querySelector('input[name="design3d"]:checked')||{value:''}).value) +
+      '&whatsapp=' + encodeURIComponent(document.getElementById('whatsapp').value || '') +
+      '&eircode=' + encodeURIComponent(eircode);
+    new Image().src = SHEET_URL + params;
+
     // Show success
     document.getElementById('formBody').style.display = 'none';
     document.getElementById('formProgress').style.display = 'none';
     document.querySelector('.form-header').style.display = 'none';
-    document.getElementById('formSuccess').classList.add('active');
+    successEl.classList.add('active');
   }
 
   // Style checkbox tiles — visual toggle on change

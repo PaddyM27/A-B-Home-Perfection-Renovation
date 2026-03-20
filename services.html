@@ -144,6 +144,7 @@
     .footer-bottom p { font-family: 'DM Sans', sans-serif; font-size: 12px; color: rgba(247,244,240,0.35); }
     .footer-badge { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: var(--color-oak-light); border: 1px solid rgba(160,120,80,0.35); padding: 5px 12px; border-radius: 20px; }
     @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; gap: 36px; } .footer-grid, .footer-bottom { padding-left: 24px; padding-right: 24px; } }
+
   </style>
 </head>
 <body>
@@ -168,7 +169,8 @@
     <li><a href="services.html" aria-current="page">Services</a></li>
     <li><a href="about.html">About</a></li>
   </ul>
-  <a href="index.html#lead-form" class="nav-cta">Book a Consultation</a>
+  <!-- SWAP: Replace +353XXXXXXXXX with your Twilio phone number -->
+  <a href="tel:+353XXXXXXXXX" class="nav-cta">Book a Consultation</a>
   <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
     <span></span><span></span><span></span>
   </button>
@@ -484,6 +486,7 @@
   hamburger.addEventListener('click', () => { const isOpen = mobileMenu.classList.toggle('open'); hamburger.classList.toggle('open', isOpen); hamburger.setAttribute('aria-expanded', String(isOpen)); document.body.style.overflow = isOpen ? 'hidden' : ''; });
   function closeMobileMenu() { mobileMenu.classList.remove('open'); hamburger.classList.remove('open'); hamburger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; }
 
+  // ─── Click-to-call popover ───
   // Accordion
   document.querySelectorAll('.accordion-trigger').forEach(trigger => {
     trigger.addEventListener('click', () => {
