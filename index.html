@@ -1192,8 +1192,8 @@
       <h4>Contact</h4>
       <ul>
         <li><a href="https://wa.me/353873930239">WhatsApp Us</a></li>
-        <li><a href="mailto:hello@abperfection.ie">hello@abperfection.ie</a></li>
-        <li><a href="https://www.instagram.com/homeperfectionrenovation">@homeperfectionrenovation</a></li>
+        <li><a href="mailto:anbhomeperfection@gmail.com">anbhomeperfection@gmail.com</a></li>
+        <li><a href="https://www.instagram.com/homeperfectionrenovation/" target="_blank" rel="noopener">Our Instagram</a></li>
         <li><a href="about.html">About A&amp;B</a></li>
         <li><a href="portfolio.html">Our Work</a></li>
       </ul>
@@ -1310,6 +1310,27 @@
       '&whatsapp=' + encodeURIComponent(document.getElementById('whatsapp').value || '') +
       '&eircode=' + encodeURIComponent(eircode);
     new Image().src = SHEET_URL + params;
+
+    // Also forward lead to GoHighLevel (creates contact + opportunity via Inbound Webhook workflow).
+    // Same no-CORS image-beacon trick as the Sheet call above.
+    // 1) Build the GHL Inbound Webhook trigger in your workflow, 2) paste its URL below.
+    var GHL_WEBHOOK_URL = 'https://services.leadconnectorhq.com/hooks/5QVT6TmExYvAc2IZBzof/webhook-trigger/4200a2f6-ac30-45dc-a3f3-6c78950939aa';
+    if (GHL_WEBHOOK_URL.indexOf('http') === 0) {
+      // Normalise to E.164 so GHL dedup / SMS / WhatsApp work: strip non-digits + leading 0, prefix +353
+      var rawPhone = (document.getElementById('whatsapp').value || '').replace(/\D/g, '').replace(/^0+/, '');
+      var e164Phone = rawPhone ? '+353' + rawPhone : '';
+      var ghlParams = '?firstName=' + encodeURIComponent(firstName) +
+        '&phone=' + encodeURIComponent(e164Phone) +
+        '&projectType=' + encodeURIComponent(typeInput ? typeInput.value : '') +
+        '&floorArea=' + encodeURIComponent(document.getElementById('floorArea').value || '') +
+        '&planning=' + encodeURIComponent(document.getElementById('planning').value || '') +
+        '&timeline=' + encodeURIComponent(document.getElementById('timeline').value || '') +
+        '&style=' + encodeURIComponent(Array.from(document.querySelectorAll('input[name="style"]:checked')).map(function(el){return el.value;}).join(', ')) +
+        '&design3d=' + encodeURIComponent((document.querySelector('input[name="design3d"]:checked')||{value:''}).value) +
+        '&eircode=' + encodeURIComponent(eircode) +
+        '&source=' + encodeURIComponent('Website Form');
+      new Image().src = GHL_WEBHOOK_URL + ghlParams;
+    }
 
     // Show success
     document.getElementById('formBody').style.display = 'none';
